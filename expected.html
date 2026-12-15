@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A wrapping row keeps its flexible item's flex basis</title>
+<style>
+  .row { display: flex; flex-direction: row; flex-wrap: wrap; width: 300px; margin-bottom: 20px; }
+  .flexible { flex-grow: 1; flex-basis: 200px; height: 20px; background: #9cf; }
+  .fixed { flex-shrink: 0; width: 150px; height: 20px; background: #fc9; }
+</style>
+<p>The same rows as repro.mjs. The second item has <code>flex-shrink: 0</code>, Yoga's default.</p>
+<div class="row"><div class="flexible" style="flex-shrink: 1"></div><div class="fixed"></div></div>
+<div class="row"><div class="flexible" style="flex-shrink: 0"></div><div class="fixed"></div></div>
+<pre id="boxes"></pre>
+<script>
+  const lines = [];
+  for (const row of document.querySelectorAll('.row')) {
+    const origin = row.getBoundingClientRect();
+    const [first, second] = row.children;
+    const box = (item) => {
+      const rect = item.getBoundingClientRect();
+      return `left ${rect.left - origin.left}, top ${rect.top - origin.top}, width ${rect.width}`;
+    };
+    lines.push(`First item with flexShrink: ${first.style.flexShrink}`);
+    lines.push(`  first item:  ${box(first)}`);
+    lines.push(`  second item: ${box(second)}`);
+  }
+  document.getElementById('boxes').textContent = lines.join('\n');
+</script>
